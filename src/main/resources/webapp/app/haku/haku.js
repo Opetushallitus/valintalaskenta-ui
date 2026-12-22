@@ -118,7 +118,8 @@ angular
                       )
                     }
 
-                    haku.uiNimi = model.getHakuNimi(haku)
+                    var hakuNimi = model.getHakuNimi(haku)
+                    haku.uiNimi = hakuNimi ? hakuNimi.trim() : hakuNimi
 
                     var kohdejoukkoUri = haku.kohdejoukkoUri
                     var nivelKohdejoukkoUriRegExp = /(haunkohdejoukko_17).*/

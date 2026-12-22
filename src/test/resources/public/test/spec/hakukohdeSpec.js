@@ -111,3 +111,58 @@ describe('Hakukohde valinta näkymä', function () {
     })
   })
 })
+describe('Haku-pudotusvalikko', function () {
+  function hakuVaihtoehdot() {
+    return S('select[ng-model="hakumodel.hakuOid"] option')
+      .map(function () {
+        return this.textContent
+      })
+      .get()
+      .filter(function (nimi) {
+        return nimi !== ''
+      })
+  }
+
+  beforeEach(function () {
+    addTestHook(commonFixtures())()
+    addTestHook(organisaatioFixtures)()
+    addTestHook(koodistoFixtures)()
+
+    addTestHook(function () {
+      var httpBackend = testFrame().httpBackend
+      var organisaatioOid = '1.2.246.562.10.00000000001'
+
+      httpBackend.whenGET(/\/kouta-internal\/haku\/search/).respond([
+        {
+          oid: '1.2.246.562.29.00000000000000000001',
+          nimi: { fi: '  Sisäilma-asiantuntijan koulutus' },
+          organisaatioOid: organisaatioOid,
+          kohdejoukkoKoodiUri: 'haunkohdejoukko_12#1',
+          hakuajat: [],
+        },
+        {
+          oid: '1.2.246.562.29.00000000000000000002',
+          nimi: { fi: 'Aikuiskoulutushaku' },
+          organisaatioOid: organisaatioOid,
+          kohdejoukkoKoodiUri: 'haunkohdejoukko_12#1',
+          hakuajat: [],
+        },
+      ])
+
+      httpBackend
+        .whenPOST(/\/ohjausparametrit-service\/api\/v1\/rest\/parametri\/oids/)
+        .respond({})
+    })()
+
+    return openPage('/valintalaskenta-ui/app/index.html#/haku/', function () {
+      return hakuVaihtoehdot().length === 2
+    })()
+  })
+
+  it('lajittelee haut nimen mukaan alkuvälilyönneistä riippumatta', function () {
+    expect(hakuVaihtoehdot()).to.deep.equal([
+      'Aikuiskoulutushaku',
+      'Sisäilma-asiantuntijan koulutus',
+    ])
+  })
+})
